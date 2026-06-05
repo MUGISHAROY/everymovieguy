@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EveryMovieGuy — Watch Everything</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blue:#0057FF;--blue2:#003FBD;--blue-glow:rgba(0,87,255,.35);
+  --cyan:#00C6FF;--dark:#050A14;--surface:#0A1020;--card:#0E1525;
+  --text:#C8D8F0;--muted:#4A6080;--white:#fff;--border:rgba(0,87,255,.18);
+  --green:#1DB954;--gold:#FFD700;--red:#FF4444
+}
+html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden}
+
+/* ANIMATED BG */
+.bg-orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(80px);opacity:.18}
+.bg-orb1{width:600px;height:600px;background:radial-gradient(circle,#0057FF,transparent);top:-200px;left:-200px;animation:drift1 18s ease-in-out infinite}
+.bg-orb2{width:500px;height:500px;background:radial-gradient(circle,#00C6FF,transparent);bottom:-150px;right:-150px;animation:drift2 22s ease-in-out infinite}
+.bg-orb3{width:400px;height:400px;background:radial-gradient(circle,#0057FF,transparent);top:50%;left:50%;animation:drift3 16s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,60px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,-80px)}}
+@keyframes drift3{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.3)}}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:100;padding:0 3rem;height:70px;display:flex;align-items:center;gap:2rem;transition:all .4s}
+nav.solid{background:rgba(5,10,20,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:3px;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;flex-shrink:0;cursor:pointer}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:rgba(255,255,255,.6);text-decoration:none;font-size:.82rem;font-weight:500;letter-spacing:.5px;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:1rem}
+.search-wrap{position:relative}
+.search-input{background:rgba(255,255,255,.06);border:1px solid var(--border);color:#fff;padding:.45rem 1rem .45rem 2.2rem;border-radius:20px;font-size:.82rem;width:200px;outline:none;transition:all .3s;font-family:inherit}
+.search-input:focus{width:260px;background:rgba(0,87,255,.1);border-color:var(--blue)}
+.search-input::placeholder{color:#4A6080}
+.search-icon{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:#4A6080;font-size:.9rem;pointer-events:none}
+.btn-upload{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;padding:.45rem 1.2rem;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .3s;box-shadow:0 0 20px rgba(0,87,255,.3)}
+.btn-upload:hover{transform:scale(1.05);box-shadow:0 0 30px rgba(0,87,255,.5)}
+.avatar{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--cyan));cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;position:relative}
+.avatar-menu{position:absolute;top:calc(100% + 10px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;min-width:180px;overflow:hidden;display:none;box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:200}
+.avatar-menu.open{display:block}
+.avatar-menu-item{padding:.65rem 1.1rem;font-size:.8rem;cursor:pointer;color:var(--text);transition:background .2s;white-space:nowrap}
+.avatar-menu-item:hover{background:rgba(0,87,255,.15)}
+.avatar-menu-item.danger{color:var(--red)}
+.avatar-menu-sep{height:1px;background:var(--border)}
+.nav-btn-auth{background:transparent;border:1px solid var(--border);color:var(--text);padding:.4rem 1rem;border-radius:8px;font-size:.8rem;cursor:pointer;transition:all .2s;font-family:inherit}
+.nav-btn-auth:hover{border-color:var(--blue);color:#fff}
+.nav-btn-auth.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.sub-badge{position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;font-size:7px;display:flex;align-items:center;justify-content:center;font-weight:800;border:1.5px solid var(--dark)}
+.sub-badge.active{background:var(--green);color:#fff}
+.sub-badge.expired{background:var(--red);color:#fff}
+
+/* HERO */
+.hero{height:100vh;position:relative;display:flex;align-items:flex-end;padding:0 3.5rem 8rem;overflow:hidden}
+.hero-backdrop{position:absolute;inset:0;background:linear-gradient(135deg,#050A14 0%,#0A1535 40%,#071020 100%)}
+.hero-grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(0,87,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,87,255,.06) 1px,transparent 1px);background-size:60px 60px}
+.hero-gradient{position:absolute;inset:0;background:linear-gradient(to top,var(--dark) 0%,transparent 55%),linear-gradient(to right,rgba(5,10,20,.85) 35%,transparent 70%)}
+.hero-poster{position:absolute;right:0;top:0;bottom:0;width:55%;overflow:hidden}
+.hero-poster-img{width:100%;height:100%;object-fit:cover;opacity:.5}
+.hero-poster-fade{position:absolute;inset:0;background:linear-gradient(to right,var(--dark) 0%,transparent 40%),linear-gradient(to top,var(--dark) 0%,transparent 40%)}
+.hero-rating-badge{position:absolute;top:1.5rem;right:1.5rem;background:rgba(0,87,255,.25);border:1px solid rgba(0,87,255,.4);backdrop-filter:blur(10px);padding:.4rem .8rem;border-radius:6px;font-size:.75rem;color:var(--cyan);font-weight:600}
+.hero-content{position:relative;z-index:2;max-width:580px}
+.hero-source{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,198,255,.12);border:1px solid rgba(0,198,255,.2);padding:.3rem .8rem;border-radius:20px;font-size:.7rem;font-weight:600;color:var(--cyan);margin-bottom:1.2rem;letter-spacing:.5px}
+.hero-title{font-family:'Bebas Neue',cursive;font-size:5.5rem;line-height:.92;color:#fff;margin-bottom:.8rem;text-shadow:0 0 60px rgba(0,87,255,.3)}
+.hero-title .accent{background:linear-gradient(90deg,var(--cyan),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-meta{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem;font-size:.82rem}
+.hero-score{color:#FFD700;font-weight:700}
+.hero-match{color:#4BF07A;font-weight:600}
+.badge-hd{border:1px solid #4A6080;padding:.1rem .4rem;border-radius:3px;font-size:.65rem;color:#4A6080}
+.hero-genres{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+.genre-tag{background:rgba(0,87,255,.15);border:1px solid rgba(0,87,255,.25);padding:.2rem .7rem;border-radius:20px;font-size:.68rem;color:rgba(200,216,240,.7)}
+.hero-desc{font-size:.93rem;line-height:1.7;color:rgba(200,216,240,.75);margin-bottom:2rem;max-width:460px}
+.hero-btns{display:flex;gap:1rem;align-items:center}
+.btn-play{display:flex;align-items:center;gap:.6rem;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:none;padding:.8rem 2.2rem;border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .3s;box-shadow:0 0 30px rgba(0,87,255,.4)}
+.btn-play:hover{transform:scale(1.05);box-shadow:0 0 50px rgba(0,87,255,.6)}
+.btn-more{display:flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;padding:.8rem 1.8rem;border-radius:8px;font-size:.92rem;font-weight:500;cursor:pointer;transition:all .3s;backdrop-filter:blur(10px)}
+.btn-more:hover{background:rgba(255,255,255,.18)}
+.btn-watchlist{width:42px;height:42px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.btn-watchlist:hover{background:rgba(0,87,255,.25);border-color:var(--blue)}
+
+/* LOADING SPINNER */
+.spinner{width:40px;height:40px;border:3px solid rgba(0,87,255,.2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:3rem auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* FILTER BAR */
+.filter-bar{background:rgba(10,16,32,.9);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.9rem 3.5rem;display:flex;align-items:center;gap:.6rem;overflow-x:auto;scrollbar-width:none;position:sticky;top:70px;z-index:50;backdrop-filter:blur(20px)}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-label{font-size:.72rem;color:var(--muted);margin-right:.3rem;white-space:nowrap;letter-spacing:.5px;text-transform:uppercase}
+.filter-chip{padding:.38rem 1rem;border-radius:20px;border:1px solid var(--border);font-size:.75rem;cursor:pointer;white-space:nowrap;transition:all .25s;font-family:inherit;background:transparent;color:var(--text)}
+.filter-chip:hover,.filter-chip.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 12px rgba(0,87,255,.4)}
+
+/* SECTION */
+.section{padding:2.5rem 3.5rem;position:relative;z-index:1}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.section-title{font-size:1.15rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:.6rem}
+.section-title .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block;box-shadow:0 0 8px var(--blue)}
+.see-all{font-size:.75rem;color:var(--blue);cursor:pointer;transition:color .2s;font-weight:500}
+.see-all:hover{color:var(--cyan)}
+
+/* MOVIE ROW */
+.movie-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:.5rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.movie-row::-webkit-scrollbar{height:3px}
+.movie-row::-webkit-scrollbar-thumb{background:var(--blue);border-radius:2px}
+
+/* MOVIE CARD */
+.mcard{flex:0 0 165px;border-radius:10px;overflow:hidden;cursor:pointer;position:relative;background:var(--card);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s;border:1px solid rgba(0,87,255,.08)}
+.mcard:hover{transform:scale(1.08) translateY(-4px);box-shadow:0 20px 50px rgba(0,87,255,.35),0 0 0 1px rgba(0,87,255,.3);z-index:10}
+.mcard-img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:linear-gradient(135deg,#0A1525,#0E1A30)}
+.mcard-img-placeholder{width:100%;aspect-ratio:2/3;background:linear-gradient(135deg,#0A1525,#0E1A30);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:2rem}
+.mcard-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,10,20,.98) 0%,rgba(5,10,20,.6) 40%,transparent 70%);opacity:0;transition:opacity .3s;display:flex;flex-direction:column;justify-content:flex-end;padding:.8rem}
+.mcard:hover .mcard-overlay{opacity:1}
+.mcard-title{font-size:.78rem;font-weight:700;color:#fff;margin-bottom:.4rem;line-height:1.2}
+.mcard-meta{font-size:.65rem;color:rgba(200,216,240,.6);margin-bottom:.5rem;display:flex;gap:.4rem;align-items:center}
+.mcard-score{color:#FFD700;font-weight:700;font-size:.7rem}
+.mcard-actions{display:flex;gap:.4rem}
+.mcard-btn{height:26px;border-radius:6px;border:none;cursor:pointer;font-size:.65rem;font-weight:600;transition:all .2s;flex:1}
+.mcard-btn.play{background:var(--blue);color:#fff;box-shadow:0 0 10px rgba(0,87,255,.4)}
+.mcard-btn.add{background:rgba(255,255,255,.15);color:#fff}
+.mcard-btn:hover{transform:scale(1.05)}
+.mcard-source-badge{position:absolute;top:7px;left:7px;padding:.18rem .5rem;border-radius:4px;font-size:.58rem;font-weight:800;letter-spacing:.3px;backdrop-filter:blur(6px)}
+/* Download lock icon on card */
+.mcard-dl-lock{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.65);border-radius:4px;padding:.18rem .4rem;font-size:.7rem}
+
+/* WIDE CARDS */
+.wcard{flex:0 0 260px;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--card);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s;border:1px solid rgba(0,87,255,.08)}
+.wcard:hover{transform:scale(1.05) translateY(-4px);box-shadow:0 20px 50px rgba(0,87,255,.3);z-index:10}
+.wcard-img{width:100%;aspect-ratio:16/9;object-fit:cover;background:linear-gradient(135deg,#0A1525,#0E1A30)}
+.wcard-img-placeholder{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#0A1525,#0E1A30);display:flex;align-items:center;justify-content:center;font-size:3rem}
+.wcard-info{padding:.8rem 1rem}
+.wcard-title{font-size:.85rem;font-weight:700;color:#fff;margin-bottom:.3rem}
+.wcard-meta{font-size:.7rem;color:var(--muted);display:flex;gap:.4rem;align-items:center}
+
+/* HERO SLIDER */
+.hero-dots{position:absolute;bottom:3rem;right:3.5rem;display:flex;gap:.5rem;z-index:2}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:all .3s}
+.hero-dot.active{background:var(--cyan);width:20px;border-radius:3px}
+
+/* TOP 10 */
+.top10-row{display:flex;gap:0;overflow-x:auto;padding-bottom:.5rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.top10-row::-webkit-scrollbar{height:3px}
+.top10-row::-webkit-scrollbar-thumb{background:var(--blue);border-radius:2px}
+.t10card{flex:0 0 140px;cursor:pointer;position:relative;transition:transform .3s}
+.t10card:hover{transform:scale(1.06);z-index:5}
+.t10num{font-family:'Bebas Neue',cursive;font-size:6rem;color:var(--surface);-webkit-text-stroke:2px rgba(0,87,255,.3);line-height:1;position:absolute;bottom:-10px;left:-6px;z-index:0;pointer-events:none}
+.t10img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;margin-left:30px;width:calc(100% - 30px);position:relative;z-index:1;background:var(--card)}
+.t10img-placeholder{margin-left:30px;width:calc(100% - 30px);aspect-ratio:2/3;border-radius:8px;background:linear-gradient(135deg,#0A1525,#0E1A30);display:flex;align-items:center;justify-content:center;font-size:2rem;position:relative;z-index:1}
+
+/* MOVIE MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:2rem;backdrop-filter:blur(8px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:800px;max-width:95vw;position:relative;overflow:hidden;margin:auto;box-shadow:0 0 80px rgba(0,87,255,.2)}
+.modal-hero{position:relative;aspect-ratio:16/9;background:var(--dark);overflow:hidden}
+.modal-hero-img{width:100%;height:100%;object-fit:cover;opacity:.7}
+.modal-hero-grad{position:absolute;inset:0;background:linear-gradient(to top,var(--surface) 0%,transparent 60%)}
+.modal-hero-info{position:absolute;bottom:0;left:0;right:0;padding:2rem}
+.modal-title{font-family:'Bebas Neue',cursive;font-size:3rem;color:#fff;letter-spacing:1px}
+.modal-meta-row{display:flex;align-items:center;gap:1rem;margin-top:.5rem;flex-wrap:wrap}
+.modal-body{padding:1.5rem 2rem 2rem}
+.modal-btns{display:flex;gap:.8rem;margin:1rem 0 1.5rem;flex-wrap:wrap}
+.modal-overview{font-size:.9rem;line-height:1.7;color:rgba(200,216,240,.8);margin-bottom:1.5rem}
+.modal-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.modal-detail{font-size:.82rem}
+.modal-detail-label{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.2rem}
+.modal-detail-value{color:#fff;font-weight:500}
+.modal-close{position:absolute;top:1rem;right:1rem;background:rgba(0,0,0,.6);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1.1rem;backdrop-filter:blur(10px);z-index:10;transition:background .2s}
+.modal-close:hover{background:rgba(204,0,0,.6)}
+.btn-download{display:flex;align-items:center;gap:.5rem;background:rgba(29,185,84,.15);border:1px solid rgba(29,185,84,.3);color:var(--green);padding:.75rem 1.4rem;border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .3s}
+.btn-download:hover{background:rgba(29,185,84,.25);transform:scale(1.03)}
+.btn-download.locked{color:var(--muted);border-color:var(--border);background:rgba(255,255,255,.03);cursor:default}
+.btn-download.locked:hover{transform:none}
+
+/* UPLOAD */
+.upload-modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:540px;max-width:95vw;position:relative;margin:auto;box-shadow:0 0 60px rgba(0,87,255,.15)}
+.upload-modal h2{font-family:'Bebas Neue',cursive;font-size:2rem;color:#fff;margin-bottom:.2rem;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.form-label{font-size:.75rem;font-weight:600;color:rgba(200,216,240,.6);margin-bottom:.4rem;display:block;letter-spacing:.5px;text-transform:uppercase}
+.form-input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;padding:.7rem 1rem;border-radius:8px;font-size:.88rem;font-family:inherit;outline:none;transition:border-color .2s;margin-bottom:1rem}
+.form-input:focus{border-color:var(--blue)}
+.form-input::placeholder{color:#2A3A50}
+.form-input option{background:var(--surface)}
+.drop-zone{border:2px dashed var(--border);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:1rem}
+.drop-zone:hover{border-color:var(--blue);background:rgba(0,87,255,.05)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.btn-submit-blue{width:100%;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:none;padding:.9rem;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .3s;font-family:inherit;box-shadow:0 0 20px rgba(0,87,255,.3)}
+.btn-submit-blue:hover{transform:scale(1.01);box-shadow:0 0 40px rgba(0,87,255,.5)}
+
+/* FOOTER */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:4rem 3.5rem 2rem;position:relative;z-index:1}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.footer-logo-big{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:2px;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.footer-desc{font-size:.82rem;color:var(--muted);line-height:1.7;margin-top:.8rem;max-width:260px}
+.footer-col-title{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-bottom:1rem;font-weight:700}
+.footer-link{display:block;color:var(--muted);text-decoration:none;font-size:.82rem;margin-bottom:.5rem;transition:color .2s}
+.footer-link:hover{color:var(--cyan)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1.5rem;display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--blue);color:#fff;padding:.8rem 1.5rem;border-radius:10px;font-size:.85rem;font-weight:600;z-index:9999;transform:translateY(100px);opacity:0;transition:all .4s;box-shadow:0 0 30px rgba(0,87,255,.5)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+
+/* ANIMATIONS */
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.hero-content>*{animation:fadeSlideUp .6s ease both}
+.hero-content>*:nth-child(1){animation-delay:.1s}
+.hero-content>*:nth-child(2){animation-delay:.2s}
+.hero-content>*:nth-child(3){animation-delay:.3s}
+.hero-content>*:nth-child(4){animation-delay:.4s}
+.hero-content>*:nth-child(5){animation-delay:.5s}
+
+/* ===== AUTH MODAL ===== */
+.auth-modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:2.5rem;width:420px;max-width:95vw;position:relative;margin:auto;box-shadow:0 0 80px rgba(0,87,255,.2)}
+.auth-tabs{display:flex;gap:0;margin-bottom:2rem;background:rgba(255,255,255,.04);border-radius:10px;padding:.25rem}
+.auth-tab{flex:1;padding:.6rem;border:none;background:transparent;color:var(--muted);font-size:.85rem;font-weight:600;cursor:pointer;border-radius:8px;transition:all .2s;font-family:inherit}
+.auth-tab.active{background:var(--blue);color:#fff;box-shadow:0 0 15px rgba(0,87,255,.4)}
+.auth-logo{font-family:'Bebas Neue',cursive;font-size:2.2rem;letter-spacing:3px;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:.3rem}
+.auth-sub{text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:1.8rem}
+.auth-form{display:flex;flex-direction:column;gap:.9rem}
+.auth-field{display:flex;flex-direction:column;gap:.4rem}
+.auth-label{font-size:.72rem;font-weight:600;color:rgba(200,216,240,.6);letter-spacing:.5px;text-transform:uppercase}
+.auth-input{background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;padding:.75rem 1rem;border-radius:8px;font-size:.9rem;font-family:inherit;outline:none;transition:border-color .2s}
+.auth-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,87,255,.12)}
+.auth-input::placeholder{color:#2A3A50}
+.auth-btn{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:none;padding:.85rem;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .3s;font-family:inherit;margin-top:.3rem;box-shadow:0 0 20px rgba(0,87,255,.3)}
+.auth-btn:hover{transform:scale(1.02);box-shadow:0 0 35px rgba(0,87,255,.5)}
+.auth-divider{display:flex;align-items:center;gap:1rem;color:var(--muted);font-size:.75rem}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-error{background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.3);color:var(--red);padding:.6rem .9rem;border-radius:8px;font-size:.8rem;display:none}
+.auth-error.show{display:block}
+.remember-row{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--muted);cursor:pointer}
+.remember-row input{accent-color:var(--blue);width:14px;height:14px;cursor:pointer}
+
+/* ===== PAYMENT / SUBSCRIPTION MODAL ===== */
+.pay-modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:2.5rem;width:560px;max-width:95vw;position:relative;margin:auto;box-shadow:0 0 80px rgba(0,87,255,.2)}
+.pay-title{font-family:'Bebas Neue',cursive;font-size:2.5rem;letter-spacing:2px;background:linear-gradient(90deg,var(--gold),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:.3rem}
+.pay-sub{text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:2rem}
+.plan-cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.plan-card{border:2px solid var(--border);border-radius:14px;padding:1.5rem;cursor:pointer;transition:all .3s;position:relative;background:rgba(255,255,255,.02)}
+.plan-card:hover{border-color:rgba(0,87,255,.5);background:rgba(0,87,255,.06)}
+.plan-card.selected{border-color:var(--blue);background:rgba(0,87,255,.1);box-shadow:0 0 25px rgba(0,87,255,.25)}
+.plan-card.popular::before{content:'BEST VALUE';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold),#FFA500);color:#000;font-size:.6rem;font-weight:800;padding:.18rem .6rem;border-radius:20px;letter-spacing:1px}
+.plan-icon{font-size:2rem;margin-bottom:.6rem}
+.plan-name{font-size:1rem;font-weight:700;color:#fff;margin-bottom:.3rem}
+.plan-price{font-family:'Bebas Neue',cursive;font-size:2.2rem;color:var(--cyan);line-height:1}
+.plan-price span{font-family:'Inter',sans-serif;font-size:.75rem;color:var(--muted);font-weight:400}
+.plan-period{font-size:.72rem;color:var(--muted);margin-bottom:.8rem}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+.plan-features li{font-size:.75rem;color:rgba(200,216,240,.7);display:flex;align-items:center;gap:.4rem}
+.plan-features li::before{content:'✓';color:var(--green);font-weight:700;font-size:.8rem}
+.pay-section-title{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:.8rem}
+.payment-methods{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.5rem}
+.pay-method{border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.8rem;background:rgba(255,255,255,.02)}
+.pay-method:hover{border-color:rgba(0,87,255,.4)}
+.pay-method.selected{border-color:var(--blue);background:rgba(0,87,255,.08)}
+.pay-method-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.pay-method-name{font-weight:600;font-size:.88rem;color:#fff}
+.pay-method-desc{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+.pay-method-check{margin-left:auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.pay-method.selected .pay-method-check{background:var(--blue);border-color:var(--blue)}
+.pay-method.selected .pay-method-check::after{content:'✓';font-size:.6rem;color:#fff;font-weight:800}
+.pay-phone-field{display:none;margin-top:.8rem;padding:.75rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;color:#fff;font-size:.9rem;font-family:inherit;outline:none;width:100%;transition:border-color .2s}
+.pay-phone-field:focus{border-color:var(--blue)}
+.pay-phone-field::placeholder{color:#2A3A50}
+.pay-phone-field.visible{display:block}
+.pay-total{display:flex;justify-content:space-between;align-items:center;background:rgba(0,87,255,.08);border:1px solid rgba(0,87,255,.2);border-radius:10px;padding:.9rem 1.2rem;margin-bottom:1.2rem}
+.pay-total-label{font-size:.82rem;color:var(--muted)}
+.pay-total-amount{font-family:'Bebas Neue',cursive;font-size:1.8rem;color:var(--gold)}
+.btn-pay{width:100%;background:linear-gradient(135deg,#1DB954,#17A148);color:#fff;border:none;padding:.95rem;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s;font-family:inherit;box-shadow:0 0 25px rgba(29,185,84,.3);display:flex;align-items:center;justify-content:center;gap:.6rem}
+.btn-pay:hover{transform:scale(1.02);box-shadow:0 0 40px rgba(29,185,84,.5)}
+.btn-pay:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* Sub status bar */
+.sub-status-bar{background:linear-gradient(90deg,rgba(0,87,255,.12),rgba(0,198,255,.08));border-bottom:1px solid rgba(0,87,255,.15);padding:.5rem 3.5rem;display:flex;align-items:center;gap:1rem;font-size:.78rem;position:sticky;top:70px;z-index:49;backdrop-filter:blur(10px)}
+.sub-status-bar.hidden{display:none}
+.sub-pill{padding:.2rem .7rem;border-radius:20px;font-weight:700;font-size:.7rem}
+.sub-pill.active{background:rgba(29,185,84,.2);color:var(--green);border:1px solid rgba(29,185,84,.3)}
+.sub-pill.expired{background:rgba(255,68,68,.15);color:var(--red);border:1px solid rgba(255,68,68,.25)}
+.sub-pill.none{background:rgba(255,215,0,.1);color:var(--gold);border:1px solid rgba(255,215,0,.2)}
+.sub-status-text{color:var(--muted)}
+.sub-upgrade-btn{margin-left:auto;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:none;padding:.3rem .9rem;border-radius:6px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.sub-upgrade-btn:hover{transform:scale(1.05)}
+
+/* Download wall */
+.download-wall{text-align:center;padding:1.5rem;background:rgba(0,87,255,.05);border:1px solid rgba(0,87,255,.15);border-radius:12px;margin:1rem 0}
+.download-wall-icon{font-size:2.5rem;margin-bottom:.6rem}
+.download-wall-title{font-size:1rem;font-weight:700;color:#fff;margin-bottom:.4rem}
+.download-wall-text{font-size:.8rem;color:var(--muted);margin-bottom:1rem;line-height:1.6}
+.btn-get-access{background:linear-gradient(135deg,var(--gold),#FFA500);color:#000;border:none;padding:.7rem 1.8rem;border-radius:8px;font-size:.88rem;font-weight:800;cursor:pointer;transition:all .3s;font-family:inherit}
+.btn-get-access:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(255,215,0,.4)}
+
+/* Profile panel */
+.profile-panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:2rem;width:460px;max-width:95vw;position:relative;margin:auto;box-shadow:0 0 60px rgba(0,0,0,.5)}
+.profile-header{display:flex;align-items:center;gap:1.2rem;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.profile-avatar-big{width:60px;height:60px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:#fff;flex-shrink:0}
+.profile-name{font-size:1.1rem;font-weight:700;color:#fff}
+.profile-email{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+.profile-joined{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+.profile-sub-section{background:rgba(0,87,255,.06);border:1px solid rgba(0,87,255,.15);border-radius:12px;padding:1.2rem;margin-bottom:1.2rem}
+.profile-sub-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.profile-sub-label{font-size:.75rem;color:var(--muted)}
+.profile-sub-value{font-size:.82rem;color:#fff;font-weight:600}
+.profile-sub-expiry{font-size:.72rem;color:var(--muted)}
+
+/* =============================================
+   MOBILE BOTTOM NAV
+   ============================================= */
+.mobile-bottom-nav{
+  display:none;
+  position:fixed;
+  bottom:0;left:0;right:0;
+  height:64px;
+  background:rgba(5,10,20,.97);
+  border-top:1px solid var(--border);
+  backdrop-filter:blur(24px);
+  z-index:200;
+  padding:0 .5rem env(safe-area-inset-bottom,.5rem);
+  align-items:stretch;
+  justify-content:space-around;
+}
+.mbn-tab{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.22rem;
+  cursor:pointer;border:none;background:transparent;
+  color:var(--muted);font-family:inherit;
+  transition:color .2s;padding:.3rem .2rem;
+  position:relative;
+}
+.mbn-tab.active{color:var(--cyan)}
+.mbn-tab.active .mbn-icon{
+  background:rgba(0,198,255,.15);
+  box-shadow:0 0 14px rgba(0,198,255,.25);
+}
+.mbn-icon{
+  width:34px;height:28px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.15rem;transition:all .2s;
+}
+.mbn-label{
+  font-size:.6rem;font-weight:600;
+  letter-spacing:.3px;text-transform:uppercase;
+  line-height:1;
+}
+.mbn-badge{
+  position:absolute;top:4px;right:calc(50% - 22px);
+  width:16px;height:16px;border-radius:50%;
+  background:var(--red);color:#fff;
+  font-size:.55rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--dark);
+}
+
+/* Active tab indicator line */
+.mbn-tab.active::after{
+  content:'';position:absolute;
+  top:0;left:20%;right:20%;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  border-radius:0 0 3px 3px;
+}
+
+/* PAGE VIEWS — each tab shows its own section */
+.page-view{display:none}
+.page-view.active{display:block}
+
+/* Mobile: hide desktop nav links + footer */
+@media(max-width:768px){
+  /* Show bottom nav */
+  .mobile-bottom-nav{display:flex}
+
+  /* Hide desktop nav links and some nav buttons */
+  .nav-links{display:none}
+  nav{padding:0 1rem;gap:1rem}
+  .nav-right .btn-upload{display:none}
+  .search-input{width:140px}
+  .search-input:focus{width:180px}
+
+  /* Push page content above bottom nav */
+  body{padding-bottom:64px}
+  .sub-status-bar{padding-left:1.2rem;padding-right:1.2rem;padding-bottom:0}
+
+  /* Section padding */
+  .section,.filter-bar{padding-left:1rem;padding-right:1rem}
+  .hero{padding:0 1rem 5rem}
+  .hero-title{font-size:2.8rem}
+  .hero-poster{opacity:.25}
+  .hero-btns{gap:.6rem}
+  .btn-play,.btn-more{padding:.65rem 1.2rem;font-size:.82rem}
+
+  /* Now-playing section margin fix */
+  .section[style*="margin:0 3.5rem"]{margin:0 1rem !important}
+
+  /* Footer hidden on mobile (nav handles it) */
+  footer{display:none}
+
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .plan-cards{grid-template-columns:1fr}
+
+  /* Modal full-screen on mobile */
+  .modal,.pay-modal,.auth-modal,.upload-modal,.profile-panel{
+    width:100%;max-width:100%;border-radius:20px 20px 0 0;
+    margin:auto 0 0 0;
+  }
+  .modal-overlay{padding:.5rem .5rem 0;align-items:flex-end}
+
+  /* Mobile: Downloads page */
+  .dl-page-header{padding:1.2rem 1rem .5rem}
+  .dl-page-title{font-family:'Bebas Neue',cursive;font-size:2rem;color:#fff;letter-spacing:1px}
+  .dl-page-sub{font-size:.8rem;color:var(--muted);margin-top:.2rem}
+
+  /* Mobile: Account page */
+  .acc-page{padding:1rem}
+  .acc-avatar-circle{
+    width:64px;height:64px;border-radius:16px;
+    background:linear-gradient(135deg,var(--blue),var(--cyan));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.6rem;font-weight:700;color:#fff;
+    margin-bottom:1rem;
+  }
+  .acc-name{font-family:'Bebas Neue',cursive;font-size:1.8rem;color:#fff;letter-spacing:1px}
+  .acc-email{font-size:.78rem;color:var(--muted);margin-bottom:1.5rem}
+  .acc-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:14px;padding:1.1rem;margin-bottom:.8rem;
+  }
+  .acc-card-label{font-size:.65rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.8px;color:var(--muted);margin-bottom:.6rem}
+  .acc-row{display:flex;justify-content:space-between;align-items:center;
+    font-size:.82rem;padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .acc-row:last-child{border-bottom:none}
+  .acc-row-label{color:var(--muted)}
+  .acc-row-value{color:#fff;font-weight:600}
+  .acc-action-btn{
+    width:100%;background:linear-gradient(135deg,var(--blue),var(--cyan));
+    color:#fff;border:none;padding:.8rem;border-radius:10px;
+    font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;
+    margin-bottom:.6rem;transition:all .2s;
+  }
+  .acc-action-btn:hover{opacity:.9}
+  .acc-action-btn.outline{
+    background:transparent;border:1px solid var(--border);color:var(--text);
+  }
+  .acc-action-btn.danger{background:rgba(255,68,68,.15);color:var(--red);border:1px solid rgba(255,68,68,.25)}
+
+  /* Series page */
+  .series-banner{
+    background:linear-gradient(135deg,rgba(0,87,255,.15),rgba(0,198,255,.08));
+    border:1px solid var(--border);border-radius:14px;
+    padding:1.2rem;margin:1rem;text-align:center;
+  }
+  .series-banner-icon{font-size:2.5rem;margin-bottom:.5rem}
+  .series-banner-title{font-size:1rem;font-weight:700;color:#fff;margin-bottom:.3rem}
+  .series-banner-text{font-size:.78rem;color:var(--muted);line-height:1.6}
+}
+</style>
+</head>
+<body>
+<div class="bg-orb bg-orb1"></div>
+<div class="bg-orb bg-orb2"></div>
+<div class="bg-orb bg-orb3"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="logo">EVERY<span style="-webkit-text-fill-color:var(--cyan)">MOVIE</span>GUY</div>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#">Movies</a></li>
+    <li><a href="#">Series</a></li>
+    <li><a href="#">My List</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" placeholder="Search titles..." id="searchInput"/>
+    </div>
+    <button class="btn-upload" onclick="openUpload()">+ Upload</button>
+    <!-- Auth nav area -->
+    <div id="navAuthArea" style="display:flex;align-items:center;gap:.7rem">
+      <button class="nav-btn-auth" onclick="openAuth('login')">Sign In</button>
+      <button class="nav-btn-auth primary" onclick="openAuth('register')">Join Free</button>
+    </div>
+    <div id="navUserArea" style="display:none;align-items:center;gap:.7rem">
+      <div class="avatar" id="navAvatar" onclick="toggleAvatarMenu()">
+        <span id="navAvatarInitials">U</span>
+        <div id="subBadge" class="sub-badge"></div>
+        <div class="avatar-menu" id="avatarMenu">
+          <div class="avatar-menu-item" onclick="openProfile()">👤 My Profile</div>
+          <div class="avatar-menu-item" onclick="openPayment()">⭐ Subscription</div>
+          <div class="avatar-menu-sep"></div>
+          <div class="avatar-menu-item danger" onclick="logout()">🚪 Sign Out</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- SUBSCRIPTION STATUS BAR -->
+<div class="sub-status-bar hidden" id="subStatusBar">
+  <span id="subStatusPill" class="sub-pill"></span>
+  <span class="sub-status-text" id="subStatusText"></span>
+  <button class="sub-upgrade-btn" id="subUpgradeBtn" onclick="openPayment()"></button>
+</div>
+
+<!-- HERO (dynamic) -->
+<div class="hero" id="heroSection">
+  <div class="hero-backdrop"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-poster" id="heroPoster">
+    <img class="hero-poster-img" id="heroPosterImg" src="" alt=""/>
+    <div class="hero-poster-fade"></div>
+  </div>
+  <div class="hero-gradient"></div>
+  <div class="hero-content" id="heroContent">
+    <div class="spinner"></div>
+  </div>
+  <div class="hero-dots" id="heroDots"></div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <span class="filter-label">Genre:</span>
+  <button class="filter-chip active" onclick="filterGenre(this,0)">All</button>
+  <button class="filter-chip" onclick="filterGenre(this,28)">Action</button>
+  <button class="filter-chip" onclick="filterGenre(this,35)">Comedy</button>
+  <button class="filter-chip" onclick="filterGenre(this,18)">Drama</button>
+  <button class="filter-chip" onclick="filterGenre(this,27)">Horror</button>
+  <button class="filter-chip" onclick="filterGenre(this,878)">Sci-Fi</button>
+  <button class="filter-chip" onclick="filterGenre(this,53)">Thriller</button>
+  <button class="filter-chip" onclick="filterGenre(this,10749)">Romance</button>
+  <button class="filter-chip" onclick="filterGenre(this,16)">Animation</button>
+  <button class="filter-chip" onclick="filterGenre(this,99)">Documentary</button>
+</div>
+
+<!-- TRENDING -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-title"><span class="dot"></span> Trending Now</span>
+    <span class="see-all" onclick="loadMore('trending')">See All →</span>
+  </div>
+  <div class="movie-row" id="row-trending"><div class="spinner"></div></div>
+</div>
+
+<!-- TOP 10 -->
+<div class="section" style="padding-top:0">
+  <div class="section-header">
+    <span class="section-title"><span class="dot" style="background:var(--cyan)"></span> Top 10 This Week</span>
+    <span class="see-all">Ranked →</span>
+  </div>
+  <div class="top10-row" id="row-top10"><div class="spinner"></div></div>
+</div>
+
+<!-- POPULAR MOVIES -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-title"><span class="dot"></span> Popular Movies</span>
+    <span class="see-all" onclick="loadMore('popular')">Browse All →</span>
+  </div>
+  <div class="movie-row" id="row-popular"><div class="spinner"></div></div>
+</div>
+
+<!-- NOW PLAYING -->
+<div class="section" style="background:rgba(0,87,255,.04);border-radius:16px;margin:0 3.5rem;padding:2rem">
+  <div class="section-header">
+    <span class="section-title"><span class="dot" style="background:#FF4444"></span> In Theatres Now</span>
+    <span class="see-all">Full List →</span>
+  </div>
+  <div class="movie-row" id="row-nowplaying"><div class="spinner"></div></div>
+</div>
+
+<!-- TOP RATED -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-title"><span class="dot" style="background:#FFD700"></span> All-Time Classics</span>
+    <span class="see-all">Explore →</span>
+  </div>
+  <div class="movie-row" id="row-toprated"><div class="spinner"></div></div>
+</div>
+
+<!-- UPCOMING -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-title"><span class="dot" style="background:var(--cyan)"></span> Coming Soon</span>
+    <span class="see-all">Calendar →</span>
+  </div>
+  <div class="movie-row" id="row-upcoming"><div class="spinner"></div></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo-big">EVERYMOVIEGUY</div>
+      <p class="footer-desc">Your ultimate destination for movies and series. Real titles, real data — powered by TMDB. Stream trailers, discover new films, upload your own.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Browse</div>
+      <a href="#" class="footer-link">Trending</a>
+      <a href="#" class="footer-link">Top Rated</a>
+      <a href="#" class="footer-link">Now Playing</a>
+      <a href="#" class="footer-link">Upcoming</a>
+    </div>
+    <div>
+      <div class="footer-col-title">Genres</div>
+      <a href="#" class="footer-link">Action</a>
+      <a href="#" class="footer-link">Drama</a>
+      <a href="#" class="footer-link">Sci-Fi</a>
+      <a href="#" class="footer-link">Horror</a>
+    </div>
+    <div>
+      <div class="footer-col-title">Account</div>
+      <a href="#" class="footer-link" onclick="openProfile()">My Profile</a>
+      <a href="#" class="footer-link" onclick="openUpload()">Upload Movie</a>
+      <a href="#" class="footer-link" onclick="handleDownloadClick()">Downloads</a>
+      <a href="#" class="footer-link" onclick="openPayment()">Subscription</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 EveryMovieGuy. Movie data provided by TMDB.</span>
+    <div style="display:flex;gap:1.5rem">
+      <a href="#" class="footer-link" style="margin:0">Privacy</a>
+      <a href="#" class="footer-link" style="margin:0">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MOVIE MODAL -->
+<div class="modal-overlay" id="movieModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-hero">
+      <img class="modal-hero-img" id="modalBg" src="" alt=""/>
+      <div class="modal-hero-grad"></div>
+      <div class="modal-hero-info">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-meta-row" id="modalMeta"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-btns">
+        <button class="btn-play" id="modalPlayBtn" onclick="openTrailer()">▶ Watch Trailer</button>
+        <button class="btn-more" onclick="addWatchlist()">+ My List</button>
+        <button class="btn-download" id="modalDownloadBtn" onclick="handleDownloadClick()">⬇ Download</button>
+      </div>
+      <div id="downloadWallArea"></div>
+      <p class="modal-overview" id="modalOverview"></p>
+      <div class="modal-detail-grid" id="modalDetails"></div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal" onclick="if(event.target===this)closeUpload()">
+  <div class="upload-modal">
+    <button class="modal-close" onclick="closeUpload()">✕</button>
+    <h2>Upload Your Movie</h2>
+    <p style="color:var(--muted);font-size:.82rem;margin-bottom:1.5rem">Share your film with the EveryMovieGuy community</p>
+    <div class="drop-zone" onclick="document.getElementById('vidFile').click()">
+      <div style="font-size:2.5rem;margin-bottom:.5rem">🎬</div>
+      <p style="font-size:.88rem;color:var(--text)"><span style="color:var(--blue);font-weight:600">Click to upload</span> or drag your video</p>
+      <p style="font-size:.72rem;color:var(--muted);margin-top:.3rem">MP4, MKV, MOV up to 50GB</p>
+      <input type="file" id="vidFile" accept="video/*" style="display:none" onchange="showVidName(this)"/>
+    </div>
+    <div id="vidName" style="font-size:.8rem;color:var(--cyan);margin-bottom:.8rem;display:none"></div>
+    <label class="form-label">Movie Title *</label>
+    <input class="form-input" type="text" placeholder="Enter full title"/>
+    <div class="form-row">
+      <div><label class="form-label">Genre</label><select class="form-input"><option>Action</option><option>Drama</option><option>Comedy</option><option>Sci-Fi</option><option>Horror</option><option>Romance</option><option>Documentary</option></select></div>
+      <div><label class="form-label">Year</label><input class="form-input" type="number" placeholder="2024"/></div>
+    </div>
+    <label class="form-label">Description</label>
+    <textarea class="form-input" rows="3" placeholder="Short description..."></textarea>
+    <label class="form-label">Thumbnail</label>
+    <input class="form-input" type="file" accept="image/*" style="padding:.5rem"/>
+    <button class="btn-submit-blue" onclick="submitUpload()" style="margin-top:.5rem">🚀 Publish to EveryMovieGuy</button>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal" onclick="if(event.target===this&&!authRequired)closeAuth()">
+  <div class="auth-modal">
+    <button class="modal-close" id="authCloseBtn" onclick="closeAuth()" style="display:none">✕</button>
+    <div class="auth-logo">EVERY<span style="-webkit-text-fill-color:var(--cyan)">MOVIE</span>GUY</div>
+    <p class="auth-sub" id="authSubText">Sign in to access downloads & more</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+    <div id="authError" class="auth-error"></div>
+    <!-- Login form -->
+    <div id="formLogin" class="auth-form">
+      <div class="auth-field">
+        <label class="auth-label">Email</label>
+        <input class="auth-input" type="email" id="loginEmail" placeholder="you@email.com" autocomplete="email"/>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Password</label>
+        <input class="auth-input" type="password" id="loginPass" placeholder="Your password" autocomplete="current-password"/>
+      </div>
+      <label class="remember-row">
+        <input type="checkbox" id="rememberMe" checked/> Remember me on this device
+      </label>
+      <button class="auth-btn" onclick="doLogin()">Sign In →</button>
+    </div>
+    <!-- Register form -->
+    <div id="formRegister" class="auth-form" style="display:none">
+      <div class="auth-field">
+        <label class="auth-label">Full Name</label>
+        <input class="auth-input" type="text" id="regName" placeholder="Your name" autocomplete="name"/>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Email</label>
+        <input class="auth-input" type="email" id="regEmail" placeholder="you@email.com" autocomplete="email"/>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Password</label>
+        <input class="auth-input" type="password" id="regPass" placeholder="Min. 6 characters" autocomplete="new-password"/>
+      </div>
+      <button class="auth-btn" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal" onclick="if(event.target===this)closePayment()">
+  <div class="pay-modal">
+    <button class="modal-close" onclick="closePayment()">✕</button>
+    <div class="pay-title">⭐ Get Full Access</div>
+    <p class="pay-sub">Unlock unlimited downloads with a subscription plan</p>
+
+    <p class="pay-section-title">Choose your plan</p>
+    <div class="plan-cards">
+      <div class="plan-card" id="planDaily" onclick="selectPlan('daily')">
+        <div class="plan-icon">⚡</div>
+        <div class="plan-name">Daily Pass</div>
+        <div class="plan-price">1,000 <span>UGX</span></div>
+        <div class="plan-period">24 hours access</div>
+        <ul class="plan-features">
+          <li>Unlimited downloads</li>
+          <li>HD quality</li>
+          <li>All genres</li>
+        </ul>
+      </div>
+      <div class="plan-card popular" id="planWeekly" onclick="selectPlan('weekly')">
+        <div class="plan-icon">🌟</div>
+        <div class="plan-name">Weekly Pass</div>
+        <div class="plan-price">5,000 <span>UGX</span></div>
+        <div class="plan-period">7 days access</div>
+        <ul class="plan-features">
+          <li>Unlimited downloads</li>
+          <li>HD quality</li>
+          <li>All genres</li>
+          <li>Priority support</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="pay-section-title">Payment method</p>
+    <div class="payment-methods">
+      <div class="pay-method selected" id="methodMTN" onclick="selectMethod('mtn')">
+        <div class="pay-method-icon" style="background:rgba(255,204,0,.15);font-size:1.3rem">📱</div>
+        <div>
+          <div class="pay-method-name">MTN Mobile Money</div>
+          <div class="pay-method-desc">Pay via MTN MoMo — Uganda</div>
+        </div>
+        <div class="pay-method-check"></div>
+      </div>
+      <div class="pay-method" id="methodAirtel" onclick="selectMethod('airtel')">
+        <div class="pay-method-icon" style="background:rgba(255,68,0,.12);font-size:1.3rem">📲</div>
+        <div>
+          <div class="pay-method-name">Airtel Money</div>
+          <div class="pay-method-desc">Pay via Airtel Money — Uganda</div>
+        </div>
+        <div class="pay-method-check"></div>
+      </div>
+    </div>
+    <input class="pay-phone-field visible" type="tel" id="payPhone" placeholder="e.g. 0771234567 (Uganda number)" maxlength="12"/>
+
+    <div class="pay-total">
+      <div>
+        <div class="pay-total-label">Total due today</div>
+        <div style="font-size:.72rem;color:var(--muted)" id="payPlanLabel">— Select a plan —</div>
+      </div>
+      <div class="pay-total-amount" id="payTotalAmount">—</div>
+    </div>
+    <button class="btn-pay" id="payBtn" onclick="processPayment()" disabled>🔒 Complete Payment</button>
+    <p style="text-align:center;font-size:.7rem;color:var(--muted);margin-top:.8rem">🔐 Secure payment · No auto-renewal · Cancel anytime</p>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal" onclick="if(event.target===this)closeProfile()">
+  <div class="profile-panel">
+    <button class="modal-close" onclick="closeProfile()">✕</button>
+    <div class="profile-header">
+      <div class="profile-avatar-big" id="profileAvatarBig">U</div>
+      <div>
+        <div class="profile-name" id="profileName">—</div>
+        <div class="profile-email" id="profileEmail">—</div>
+        <div class="profile-joined" id="profileJoined">—</div>
+      </div>
+    </div>
+    <div class="profile-sub-section">
+      <div style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:.8rem">Subscription Details</div>
+      <div class="profile-sub-row">
+        <span class="profile-sub-label">Status</span>
+        <span class="profile-sub-value" id="profileSubStatus">—</span>
+      </div>
+      <div class="profile-sub-row">
+        <span class="profile-sub-label">Plan</span>
+        <span class="profile-sub-value" id="profileSubPlan">—</span>
+      </div>
+      <div class="profile-sub-row">
+        <span class="profile-sub-label">Expires</span>
+        <span class="profile-sub-value" id="profileSubExpiry">—</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:.8rem">
+      <button class="btn-submit-blue" style="margin:0" onclick="closeProfile();openPayment()">⭐ Upgrade / Renew</button>
+      <button style="flex:1;background:transparent;border:1px solid var(--border);color:var(--muted);padding:.85rem;border-radius:10px;cursor:pointer;font-family:inherit;font-size:.88rem;transition:all .2s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- =============================================
+     MOBILE BOTTOM NAVIGATION BAR
+     ============================================= -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+
+  <!-- HOME -->
+  <button class="mbn-tab active" id="mbn-home" onclick="switchMobilePage('home')">
+    <div class="mbn-icon">🏠</div>
+    <span class="mbn-label">Home</span>
+  </button>
+
+  <!-- MOVIES -->
+  <button class="mbn-tab" id="mbn-movies" onclick="switchMobilePage('movies')">
+    <div class="mbn-icon">🎬</div>
+    <span class="mbn-label">Movies</span>
+  </button>
+
+  <!-- SERIES -->
+  <button class="mbn-tab" id="mbn-series" onclick="switchMobilePage('series')">
+    <div class="mbn-icon">📺</div>
+    <span class="mbn-label">Series</span>
+  </button>
+
+  <!-- DOWNLOADS -->
+  <button class="mbn-tab" id="mbn-downloads" onclick="switchMobilePage('downloads')">
+    <div class="mbn-icon">⬇️</div>
+    <span class="mbn-label">Downloads</span>
+    <div class="mbn-badge" id="mbnDlBadge" style="display:none">!</div>
+  </button>
+
+  <!-- ACCOUNT -->
+  <button class="mbn-tab" id="mbn-account" onclick="switchMobilePage('account')">
+    <div class="mbn-icon">👤</div>
+    <span class="mbn-label">Account</span>
+  </button>
+
+</nav>
+
+<!-- =============================================
+     MOBILE PAGE VIEWS (hidden on desktop)
+     ============================================= -->
+
+<!-- HOME page — this is the normal scrollable content, always shown on desktop -->
+<!-- (the existing hero + sections ARE the home page) -->
+
+<!-- MOVIES page view -->
+<div class="page-view" id="page-movies" style="padding-top:80px">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title"><span class="dot"></span> Popular Movies</span>
+    </div>
+    <div class="movie-row" id="row-movies-popular"><div class="spinner"></div></div>
+  </div>
+  <div class="section" style="padding-top:0">
+    <div class="section-header">
+      <span class="section-title"><span class="dot" style="background:#FFD700"></span> Top Rated</span>
+    </div>
+    <div class="movie-row" id="row-movies-toprated"><div class="spinner"></div></div>
+  </div>
+  <div class="section" style="padding-top:0">
+    <div class="section-header">
+      <span class="section-title"><span class="dot" style="background:#FF4444"></span> In Theatres Now</span>
+    </div>
+    <div class="movie-row" id="row-movies-nowplaying"><div class="spinner"></div></div>
+  </div>
+  <div class="section" style="padding-top:0">
+    <div class="section-header">
+      <span class="section-title"><span class="dot" style="background:var(--cyan)"></span> Coming Soon</span>
+    </div>
+    <div class="movie-row" id="row-movies-upcoming"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- SERIES page view -->
+<div class="page-view" id="page-series" style="padding-top:80px">
+  <div class="series-banner">
+    <div class="series-banner-icon">📺</div>
+    <div class="series-banner-title">TV Series Coming Soon</div>
+    <div class="series-banner-text">We're adding full series support. In the meantime, browse our top-rated shows below — powered by TMDB.</div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title"><span class="dot" style="background:var(--cyan)"></span> Trending TV Shows</span>
+    </div>
+    <div class="movie-row" id="row-series-trending"><div class="spinner"></div></div>
+  </div>
+  <div class="section" style="padding-top:0">
+    <div class="section-header">
+      <span class="section-title"><span class="dot" style="background:#FFD700"></span> Top Rated Series</span>
+    </div>
+    <div class="movie-row" id="row-series-toprated"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- DOWNLOADS page view -->
+<div class="page-view" id="page-downloads" style="padding-top:80px">
+  <div class="dl-page-header">
+    <div class="dl-page-title">Downloads</div>
+    <div class="dl-page-sub">Download movies to watch offline</div>
+  </div>
+  <div id="dlPageContent" style="padding:0 1rem 1rem"></div>
+</div>
+
+<!-- ACCOUNT page view -->
+<div class="page-view" id="page-account" style="padding-top:80px">
+  <div class="acc-page" id="accPageContent">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DATABASE (localStorage)
+// ============================================================
+const DB_KEY = 'emg_db_v1';
+const SESSION_KEY = 'emg_session';
+
+function dbLoad() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)) || { users: {} }; } catch { return { users: {} }; }
+}
+function dbSave(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+function dbGetUser(email) {
+  return dbLoad().users[email.toLowerCase()] || null;
+}
+function dbCreateUser(name, email, password) {
+  const db = dbLoad();
+  const key = email.toLowerCase();
+  if (db.users[key]) return null; // already exists
+  db.users[key] = {
+    name, email: key, password: btoa(password), // simple encode (not production crypto)
+    joined: new Date().toISOString(),
+    subscription: { plan: null, expiresAt: null, payments: [] }
+  };
+  dbSave(db);
+  return db.users[key];
+}
+function dbCheckPass(email, password) {
+  const u = dbGetUser(email);
+  if (!u) return null;
+  if (u.password !== btoa(password)) return null;
+  return u;
+}
+function dbUpdateSubscription(email, plan, expiresAt, paymentInfo) {
+  const db = dbLoad();
+  const key = email.toLowerCase();
+  if (!db.users[key]) return;
+  db.users[key].subscription.plan = plan;
+  db.users[key].subscription.expiresAt = expiresAt;
+  db.users[key].subscription.payments.push({ ...paymentInfo, date: new Date().toISOString() });
+  dbSave(db);
+}
+function dbGetFreshUser(email) {
+  return dbLoad().users[email.toLowerCase()] || null;
+}
+
+// ============================================================
+//  SESSION
+// ============================================================
+function sessionSave(email, remember) {
+  const data = JSON.stringify({ email, remember });
+  localStorage.setItem(SESSION_KEY, data);
+  if (!remember) sessionStorage.setItem(SESSION_KEY, data);
+}
+function sessionLoad() {
+  const ls = localStorage.getItem(SESSION_KEY);
+  const ss = sessionStorage.getItem(SESSION_KEY);
+  const raw = ss || ls;
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+function sessionClear() {
+  localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
+}
+
+let currentUser = null; // { email, name, ... }
+
+function initSession() {
+  const sess = sessionLoad();
+  if (!sess) return;
+  const u = dbGetFreshUser(sess.email);
+  if (!u) { sessionClear(); return; }
+  currentUser = u;
+  refreshNavUI();
+  refreshSubStatusBar();
+}
+
+// ============================================================
+//  AUTH MODAL
+// ============================================================
+let authRequired = false;
+let authCallback = null;
+
+function openAuth(tab = 'login', required = false, cb = null) {
+  authRequired = required;
+  authCallback = cb;
+  document.getElementById('authModal').classList.add('open');
+  document.getElementById('authCloseBtn').style.display = required ? 'none' : '';
+  document.getElementById('authError').classList.remove('show');
+  switchAuthTab(tab);
+}
+function closeAuth() {
+  if (authRequired) return;
+  document.getElementById('authModal').classList.remove('open');
+}
+function switchAuthTab(tab) {
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('formLogin').style.display = tab === 'login' ? 'flex' : 'none';
+  document.getElementById('formRegister').style.display = tab === 'register' ? 'flex' : 'none';
+  document.getElementById('authError').classList.remove('show');
+}
+function showAuthError(msg) {
+  const el = document.getElementById('authError');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const remember = document.getElementById('rememberMe').checked;
+  if (!email || !pass) { showAuthError('Please enter your email and password.'); return; }
+  const u = dbCheckPass(email, pass);
+  if (!u) { showAuthError('Invalid email or password. Please try again.'); return; }
+  currentUser = u;
+  sessionSave(email, remember);
+  document.getElementById('authModal').classList.remove('open');
+  authRequired = false;
+  refreshNavUI();
+  refreshSubStatusBar();
+  showToast(`Welcome back, ${u.name.split(' ')[0]}! 👋`, 'success');
+  if (authCallback) { authCallback(); authCallback = null; }
+}
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  if (!name || !email || !pass) { showAuthError('Please fill in all fields.'); return; }
+  if (pass.length < 6) { showAuthError('Password must be at least 6 characters.'); return; }
+  if (!/\S+@\S+\.\S+/.test(email)) { showAuthError('Please enter a valid email address.'); return; }
+  const u = dbCreateUser(name, email, pass);
+  if (!u) { showAuthError('An account with this email already exists. Try signing in.'); return; }
+  currentUser = u;
+  sessionSave(email, true);
+  document.getElementById('authModal').classList.remove('open');
+  authRequired = false;
+  refreshNavUI();
+  refreshSubStatusBar();
+  showToast(`Account created! Welcome, ${name.split(' ')[0]}! 🎉`, 'success');
+  if (authCallback) { authCallback(); authCallback = null; }
+  // Prompt to subscribe
+  setTimeout(() => openPayment(), 800);
+}
+function logout() {
+  currentUser = null;
+  sessionClear();
+  closeProfile();
+  refreshNavUI();
+  refreshSubStatusBar();
+  showToast('Signed out. See you soon! 👋');
+}
+
+// ============================================================
+//  NAV UI
+// ============================================================
+function refreshNavUI() {
+  const authArea = document.getElementById('navAuthArea');
+  const userArea = document.getElementById('navUserArea');
+  if (currentUser) {
+    authArea.style.display = 'none';
+    userArea.style.display = 'flex';
+    const initials = currentUser.name.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+    document.getElementById('navAvatarInitials').textContent = initials;
+    updateSubBadge();
+  } else {
+    authArea.style.display = 'flex';
+    userArea.style.display = 'none';
+  }
+}
+function updateSubBadge() {
+  const badge = document.getElementById('subBadge');
+  if (!currentUser) { badge.className = 'sub-badge'; badge.style.display='none'; return; }
+  const sub = currentUser.subscription;
+  const active = sub.expiresAt && new Date(sub.expiresAt) > new Date();
+  badge.style.display = 'flex';
+  if (active) {
+    badge.className = 'sub-badge active';
+    badge.textContent = '✓';
+  } else if (sub.plan) {
+    badge.className = 'sub-badge expired';
+    badge.textContent = '!';
+  } else {
+    badge.className = 'sub-badge';
+    badge.style.display = 'none';
+  }
+}
+function toggleAvatarMenu() {
+  document.getElementById('avatarMenu').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  const avatar = document.getElementById('navAvatar');
+  if (avatar && !avatar.contains(e.target)) {
+    document.getElementById('avatarMenu').classList.remove('open');
+  }
+});
+
+// ============================================================
+//  SUBSCRIPTION STATUS BAR
+// ============================================================
+function refreshSubStatusBar() {
+  const bar = document.getElementById('subStatusBar');
+  const pill = document.getElementById('subStatusPill');
+  const text = document.getElementById('subStatusText');
+  const btn = document.getElementById('subUpgradeBtn');
+
+  if (!currentUser) { bar.classList.add('hidden'); return; }
+
+  // Re-fetch fresh user data from DB
+  currentUser = dbGetFreshUser(currentUser.email) || currentUser;
+  updateSubBadge();
+
+  const sub = currentUser.subscription;
+  bar.classList.remove('hidden');
+
+  if (sub.expiresAt && new Date(sub.expiresAt) > new Date()) {
+    const exp = new Date(sub.expiresAt);
+    const diffMs = exp - new Date();
+    const diffH = Math.floor(diffMs / 3600000);
+    const diffD = Math.floor(diffMs / 86400000);
+    const timeLeft = diffD >= 1 ? `${diffD}d left` : `${diffH}h left`;
+    pill.className = 'sub-pill active'; pill.textContent = '✓ ACTIVE';
+    const planLabel = sub.plan === 'weekly' ? 'Weekly Pass' : 'Daily Pass';
+    text.textContent = `${planLabel} — ${timeLeft}`;
+    btn.textContent = 'Renew';
+  } else if (sub.plan) {
+    pill.className = 'sub-pill expired'; pill.textContent = '✗ EXPIRED';
+    text.textContent = 'Your subscription has expired — renew to download';
+    btn.textContent = 'Renew Now';
+  } else {
+    pill.className = 'sub-pill none'; pill.textContent = '⭐ FREE';
+    text.textContent = 'Upgrade to unlock unlimited downloads';
+    btn.textContent = 'Get Access';
+  }
+}
+function hasActiveSubscription() {
+  if (!currentUser) return false;
+  const u = dbGetFreshUser(currentUser.email);
+  return u && u.subscription.expiresAt && new Date(u.subscription.expiresAt) > new Date();
+}
+
+// ============================================================
+//  PAYMENT MODAL
+// ============================================================
+let selectedPlan = null;
+let selectedMethod = 'mtn';
+
+const PLANS = {
+  daily:  { name: 'Daily Pass',  price: 1000, duration: 24 * 60 * 60 * 1000, label: '1,000 UGX / 24hrs' },
+  weekly: { name: 'Weekly Pass', price: 5000, duration: 7 * 24 * 60 * 60 * 1000, label: '5,000 UGX / 7 days' }
+};
+
+function openPayment() {
+  if (!currentUser) { openAuth('login', false, () => openPayment()); return; }
+  closeProfile();
+  document.getElementById('paymentModal').classList.add('open');
+  document.getElementById('avatarMenu').classList.remove('open');
+}
+function closePayment() { document.getElementById('paymentModal').classList.remove('open'); }
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  document.getElementById('planDaily').classList.toggle('selected', plan === 'daily');
+  document.getElementById('planWeekly').classList.toggle('selected', plan === 'weekly');
+  const p = PLANS[plan];
+  document.getElementById('payTotalAmount').textContent = p.price.toLocaleString() + ' UGX';
+  document.getElementById('payPlanLabel').textContent = p.label;
+  document.getElementById('payBtn').disabled = false;
+}
+function selectMethod(method) {
+  selectedMethod = method;
+  document.getElementById('methodMTN').classList.toggle('selected', method === 'mtn');
+  document.getElementById('methodAirtel').classList.toggle('selected', method === 'airtel');
+}
+function processPayment() {
+  if (!selectedPlan) { showToast('Please select a plan first.', 'error'); return; }
+  const phone = document.getElementById('payPhone').value.trim();
+  if (!phone) { showToast('Please enter your mobile money number.', 'error'); return; }
+  if (!/^(07|256|\+256)\d{8,9}$/.test(phone.replace(/\s/g,''))) {
+    showToast('Enter a valid Uganda phone number (e.g. 0771234567).', 'error'); return;
+  }
+
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spinner" style="width:20px;height:20px;margin:0;border-width:2px"></div> Processing...`;
+
+  // Simulate payment processing (2.5s)
+  setTimeout(() => {
+    const plan = PLANS[selectedPlan];
+    const expiresAt = new Date(Date.now() + plan.duration).toISOString();
+    dbUpdateSubscription(currentUser.email, selectedPlan, expiresAt, {
+      plan: selectedPlan, amount: plan.price, method: selectedMethod, phone
+    });
+    currentUser = dbGetFreshUser(currentUser.email);
+
+    btn.innerHTML = '✅ Payment Successful!';
+    btn.style.background = 'linear-gradient(135deg,#1DB954,#17A148)';
+
+    refreshSubStatusBar();
+    showToast(`🎉 ${plan.name} activated! Enjoy your downloads.`, 'success');
+
+    setTimeout(() => {
+      closePayment();
+      btn.disabled = false;
+      btn.innerHTML = '🔒 Complete Payment';
+      btn.style.background = '';
+      selectedPlan = null;
+      document.getElementById('planDaily').classList.remove('selected');
+      document.getElementById('planWeekly').classList.remove('selected');
+      document.getElementById('payTotalAmount').textContent = '—';
+      document.getElementById('payPlanLabel').textContent = '— Select a plan —';
+    }, 2000);
+  }, 2500);
+}
+
+// ============================================================
+//  DOWNLOAD HANDLING
+// ============================================================
+function handleDownloadClick() {
+  if (!currentUser) {
+    openAuth('login', false, () => handleDownloadClick());
+    return;
+  }
+  if (!hasActiveSubscription()) {
+    openPayment();
+    showToast('Unlock downloads with a subscription plan.', 'error');
+    return;
+  }
+  showToast('⬇ Download started! Enjoy the movie.', 'success');
+}
+function renderDownloadArea() {
+  const area = document.getElementById('downloadWallArea');
+  const btn = document.getElementById('modalDownloadBtn');
+  if (!area) return;
+  if (!currentUser) {
+    area.innerHTML = `<div class="download-wall">
+      <div class="download-wall-icon">🔐</div>
+      <div class="download-wall-title">Sign in to Download</div>
+      <div class="download-wall-text">Create a free account to access download features with a subscription plan.</div>
+      <button class="btn-get-access" onclick="openAuth('register')">Create Free Account →</button>
+    </div>`;
+    btn.className = 'btn-download locked'; btn.textContent = '🔒 Download';
+  } else if (!hasActiveSubscription()) {
+    area.innerHTML = `<div class="download-wall">
+      <div class="download-wall-icon">⭐</div>
+      <div class="download-wall-title">Unlock Downloads</div>
+      <div class="download-wall-text">Get a subscription plan to download movies in HD.<br>
+        <strong style="color:var(--cyan)">Daily — 1,000 UGX &nbsp;|&nbsp; Weekly — 5,000 UGX</strong></div>
+      <button class="btn-get-access" onclick="openPayment()">Get Access Now →</button>
+    </div>`;
+    btn.className = 'btn-download locked'; btn.textContent = '🔒 Download';
+  } else {
+    area.innerHTML = '';
+    btn.className = 'btn-download'; btn.textContent = '⬇ Download';
+  }
+}
+
+// ============================================================
+//  PROFILE MODAL
+// ============================================================
+function openProfile() {
+  if (!currentUser) { openAuth('login'); return; }
+  document.getElementById('avatarMenu').classList.remove('open');
+  currentUser = dbGetFreshUser(currentUser.email) || currentUser;
+  const u = currentUser;
+  const initials = u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  document.getElementById('profileAvatarBig').textContent = initials;
+  document.getElementById('profileName').textContent = u.name;
+  document.getElementById('profileEmail').textContent = u.email;
+  document.getElementById('profileJoined').textContent = 'Joined ' + new Date(u.joined).toLocaleDateString('en-UG', {year:'numeric',month:'long',day:'numeric'});
+
+  const sub = u.subscription;
+  const active = sub.expiresAt && new Date(sub.expiresAt) > new Date();
+  document.getElementById('profileSubStatus').innerHTML = active
+    ? `<span style="color:var(--green)">✓ Active</span>`
+    : sub.plan ? `<span style="color:var(--red)">✗ Expired</span>` : `<span style="color:var(--muted)">No subscription</span>`;
+  document.getElementById('profileSubPlan').textContent = sub.plan ? PLANS[sub.plan]?.name || sub.plan : '—';
+  document.getElementById('profileSubExpiry').textContent = sub.expiresAt
+    ? new Date(sub.expiresAt).toLocaleString('en-UG', {dateStyle:'medium',timeStyle:'short'})
+    : '—';
+  document.getElementById('profileModal').classList.add('open');
+}
+function closeProfile() { document.getElementById('profileModal').classList.remove('open'); }
+
+// ============================================================
+//  TMDB & MOVIE LOGIC
+// ============================================================
+const TMDB_KEY = '8265bd1679663a7ea12ac168da84d2e8';
+const IMG = 'https://image.tmdb.org/t/p/';
+let heroMovies = [];
+let heroIdx = 0;
+let currentMovie = null;
+let heroTimer = null;
+let currentGenre = 0;
+let activeWatchlist = new Set();
+
+const GENRE_MAP = {28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Sci-Fi',10770:'TV Movie',53:'Thriller',10752:'War',37:'Western'};
+
+async function fetchTMDB(path) {
+  const sep = path.includes('?') ? '&' : '?';
+  const r = await fetch(`https://api.themoviedb.org/3${path}${sep}api_key=${TMDB_KEY}&language=en-US`);
+  return r.json();
+}
+function getImgUrl(path, size='w500') {
+  return path ? `${IMG}${size}${path}` : '';
+}
+function ratingColor(r) {
+  if(r>=7.5) return '#4BF07A';
+  if(r>=6) return '#FFD700';
+  return '#FF6B6B';
+}
+
+function renderCard(m) {
+  const img = getImgUrl(m.poster_path);
+  const score = m.vote_average?.toFixed(1)||'N/A';
+  const year = (m.release_date||m.first_air_date||'').slice(0,4);
+  const title = m.title||m.name||'Untitled';
+  const card = document.createElement('div');
+  card.className = 'mcard';
+  card.innerHTML = `
+    ${img ? `<img class="mcard-img" src="${img}" alt="${title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+    <div class="mcard-img-placeholder" style="display:none">🎬</div>` :
+    `<div class="mcard-img-placeholder">🎬</div>`}
+    <div class="mcard-source-badge" style="background:rgba(0,87,255,.7);color:#fff">TMDB</div>
+    <div class="mcard-dl-lock" title="Download requires subscription">${hasActiveSubscription() ? '⬇' : '🔒'}</div>
+    <div class="mcard-overlay">
+      <div class="mcard-title">${title}</div>
+      <div class="mcard-meta">
+        <span class="mcard-score" style="color:${ratingColor(m.vote_average)}">★ ${score}</span>
+        <span>${year}</span>
+      </div>
+      <div class="mcard-actions">
+        <button class="mcard-btn play" onclick="event.stopPropagation();openMovie(${m.id})">▶ Play</button>
+        <button class="mcard-btn add" onclick="event.stopPropagation();toggleWatchlist(${m.id},'${title.replace(/'/g,"\\'")}',this)">+</button>
+      </div>
+    </div>`;
+  card.onclick = () => openMovie(m.id);
+  return card;
+}
+
+function renderWideCard(m) {
+  const img = getImgUrl(m.backdrop_path,'w500');
+  const score = m.vote_average?.toFixed(1)||'N/A';
+  const year = (m.release_date||m.first_air_date||'').slice(0,4);
+  const title = m.title||m.name||'Untitled';
+  const card = document.createElement('div');
+  card.className = 'wcard';
+  card.innerHTML = `
+    ${img ? `<img class="wcard-img" src="${img}" alt="${title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+    <div class="wcard-img-placeholder" style="display:none">🎬</div>` :
+    `<div class="wcard-img-placeholder">🎬</div>`}
+    <div class="wcard-info">
+      <div class="wcard-title">${title}</div>
+      <div class="wcard-meta"><span style="color:${ratingColor(m.vote_average)}">★ ${score}</span><span>${year}</span></div>
+    </div>`;
+  card.onclick = () => openMovie(m.id);
+  return card;
+}
+
+function renderTop10Card(m, idx) {
+  const img = getImgUrl(m.poster_path);
+  const title = m.title||m.name||'';
+  const card = document.createElement('div');
+  card.className = 't10card';
+  card.innerHTML = `
+    <div class="t10num">${idx+1}</div>
+    ${img ? `<img class="t10img" src="${img}" alt="${title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+    <div class="t10img-placeholder" style="display:none">🎬</div>` :
+    `<div class="t10img-placeholder">🎬</div>`}`;
+  card.onclick = () => openMovie(m.id);
+  return card;
+}
+
+function fillRow(id, movies, type='card') {
+  const row = document.getElementById(id);
+  row.innerHTML = '';
+  movies.forEach((m,i) => {
+    const card = type==='top10' ? renderTop10Card(m,i) : type==='wide' ? renderWideCard(m) : renderCard(m);
+    row.appendChild(card);
+  });
+}
+
+function setHero(m) {
+  if(!m) return;
+  const bg = getImgUrl(m.backdrop_path,'original');
+  const poster = getImgUrl(m.poster_path,'w500');
+  const img = document.getElementById('heroPosterImg');
+  if(bg) img.src = bg;
+  else if(poster) img.src = poster;
+
+  const score = m.vote_average?.toFixed(1)||'N/A';
+  const year = (m.release_date||'').slice(0,4);
+  const genres = (m.genre_ids||[]).slice(0,3).map(id=>GENRE_MAP[id]).filter(Boolean);
+  const overview = m.overview ? (m.overview.length>200 ? m.overview.slice(0,197)+'...' : m.overview) : 'No description available.';
+
+  document.getElementById('heroContent').innerHTML = `
+    <div class="hero-source">🎬 Featured Film</div>
+    <h1 class="hero-title">${(m.title||m.name||'').toUpperCase().replace(' ','<br><span class="accent">').replace(/^(.+)$/, s => s.includes('<br>') ? s+'</span>' : s)}</h1>
+    <div class="hero-meta">
+      <span class="hero-score">★ ${score}</span>
+      <span class="hero-match" style="color:#4BF07A">${Math.round(m.popularity||80)}% Popular</span>
+      <span style="color:var(--muted)">${year}</span>
+      <span class="badge-hd">HD</span>
+    </div>
+    <div class="hero-genres">${genres.map(g=>`<span class="genre-tag">${g}</span>`).join('')}</div>
+    <p class="hero-desc">${overview}</p>
+    <div class="hero-btns">
+      <button class="btn-play" onclick="openMovie(${m.id})">▶ Play Now</button>
+      <button class="btn-more" onclick="openMovie(${m.id})">ⓘ More Info</button>
+      <button class="btn-watchlist" onclick="toggleWatchlist(${m.id},'${(m.title||'').replace(/'/g,"\\'")}',this)" id="heroWL">♡</button>
+    </div>`;
+
+  const dots = document.getElementById('heroDots');
+  dots.innerHTML = '';
+  heroMovies.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'hero-dot'+(i===heroIdx?' active':'');
+    d.onclick = () => { heroIdx=i; setHero(heroMovies[i]); updateDots(); };
+    dots.appendChild(d);
+  });
+}
+
+function updateDots() {
+  document.querySelectorAll('.hero-dot').forEach((d,i) => d.classList.toggle('active',i===heroIdx));
+}
+function startHeroTimer() {
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => {
+    heroIdx = (heroIdx+1) % heroMovies.length;
+    setHero(heroMovies[heroIdx]);
+    updateDots();
+  }, 8000);
+}
+
+async function openMovie(id) {
+  document.getElementById('movieModal').classList.add('open');
+  document.getElementById('modalTitle').textContent = 'Loading...';
+  document.getElementById('modalOverview').textContent = '';
+  document.getElementById('modalMeta').innerHTML = '';
+  document.getElementById('modalDetails').innerHTML = '';
+  document.getElementById('modalBg').src = '';
+  document.getElementById('downloadWallArea').innerHTML = '';
+
+  const [movie, videos] = await Promise.all([
+    fetchTMDB(`/movie/${id}?append_to_response=credits`),
+    fetchTMDB(`/movie/${id}/videos`)
+  ]);
+  currentMovie = movie;
+
+  const bg = getImgUrl(movie.backdrop_path,'original');
+  const poster = getImgUrl(movie.poster_path,'w500');
+  document.getElementById('modalBg').src = bg||poster||'';
+  document.getElementById('modalTitle').textContent = movie.title||'';
+  const score = movie.vote_average?.toFixed(1)||'N/A';
+  const year = (movie.release_date||'').slice(0,4);
+  const runtime = movie.runtime ? `${Math.floor(movie.runtime/60)}h ${movie.runtime%60}m` : 'N/A';
+  const genres = (movie.genres||[]).map(g=>`<span class="genre-tag">${g.name}</span>`).join('');
+
+  document.getElementById('modalMeta').innerHTML = `
+    <span style="color:${ratingColor(movie.vote_average)};font-weight:700">★ ${score}</span>
+    <span style="color:var(--muted)">${year}</span>
+    <span style="color:var(--muted)">${runtime}</span>
+    ${genres}`;
+
+  document.getElementById('modalOverview').textContent = movie.overview||'No description available.';
+
+  const trailer = (videos.results||[]).find(v=>v.type==='Trailer'&&v.site==='YouTube');
+  document.getElementById('modalPlayBtn').dataset.trailerKey = trailer?.key||'';
+  document.getElementById('modalPlayBtn').style.opacity = trailer ? '1' : '.5';
+
+  const director = (movie.credits?.crew||[]).find(c=>c.job==='Director');
+  const cast = (movie.credits?.cast||[]).slice(0,4).map(c=>c.name).join(', ');
+
+  document.getElementById('modalDetails').innerHTML = `
+    <div class="modal-detail"><div class="modal-detail-label">Director</div><div class="modal-detail-value">${director?.name||'N/A'}</div></div>
+    <div class="modal-detail"><div class="modal-detail-label">Cast</div><div class="modal-detail-value">${cast||'N/A'}</div></div>
+    <div class="modal-detail"><div class="modal-detail-label">Budget</div><div class="modal-detail-value">${movie.budget ? '$'+movie.budget.toLocaleString() : 'N/A'}</div></div>
+    <div class="modal-detail"><div class="modal-detail-label">Box Office</div><div class="modal-detail-value">${movie.revenue ? '$'+movie.revenue.toLocaleString() : 'N/A'}</div></div>`;
+
+  renderDownloadArea();
+}
+
+function openTrailer() {
+  const key = document.getElementById('modalPlayBtn').dataset.trailerKey;
+  if(key) window.open(`https://www.youtube.com/watch?v=${key}`,'_blank');
+  else showToast('No trailer available for this film');
+}
+
+function closeModal() { document.getElementById('movieModal').classList.remove('open'); }
+function openUpload() {
+  if (!currentUser) { openAuth('login', false, () => openUpload()); return; }
+  document.getElementById('uploadModal').classList.add('open');
+}
+function closeUpload() { document.getElementById('uploadModal').classList.remove('open'); }
+
+function toggleWatchlist(id, title, btn) {
+  if(activeWatchlist.has(id)) {
+    activeWatchlist.delete(id);
+    if(btn) btn.textContent = '♡';
+    showToast(`Removed "${title}" from My List`);
+  } else {
+    activeWatchlist.add(id);
+    if(btn) { btn.textContent = '✓'; btn.style.background='rgba(0,87,255,.3)'; }
+    showToast(`Added "${title}" to My List ✓`);
+  }
+}
+function addWatchlist() {
+  if(currentMovie) toggleWatchlist(currentMovie.id, currentMovie.title);
+}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' '+type : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function showVidName(input) {
+  if(input.files[0]) {
+    const el = document.getElementById('vidName');
+    el.textContent = '✓ '+input.files[0].name;
+    el.style.display='block';
+  }
+}
+
+function submitUpload() {
+  const btn = document.querySelector('.btn-submit-blue');
+  btn.textContent = '⏳ Uploading...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '✅ Published!';
+    btn.style.background='#1DB954';
+    setTimeout(() => closeUpload(), 2000);
+  }, 2500);
+}
+
+async function filterGenre(el, genreId) {
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  currentGenre = genreId;
+
+  const path = genreId === 0
+    ? '/movie/popular?page=1'
+    : `/discover/movie?with_genres=${genreId}&sort_by=popularity.desc`;
+
+  document.getElementById('row-popular').innerHTML = '<div class="spinner"></div>';
+  const data = await fetchTMDB(path);
+  fillRow('row-popular', (data.results||[]).slice(0,20));
+}
+
+async function loadMore(type) {
+  showToast('Loading more titles...');
+}
+
+async function loadAll() {
+  const [trending, popular, nowPlaying, topRated, upcoming] = await Promise.all([
+    fetchTMDB('/trending/movie/week?page=1'),
+    fetchTMDB('/movie/popular?page=1'),
+    fetchTMDB('/movie/now_playing?page=1'),
+    fetchTMDB('/movie/top_rated?page=1'),
+    fetchTMDB('/movie/upcoming?page=1'),
+  ]);
+
+  const trendingMovies = (trending.results||[]).slice(0,20);
+  heroMovies = trendingMovies.slice(0,6);
+  heroIdx = 0;
+  setHero(heroMovies[0]);
+  startHeroTimer();
+
+  fillRow('row-trending', trendingMovies);
+  fillRow('row-top10', trendingMovies.slice(0,10), 'top10');
+  fillRow('row-popular', (popular.results||[]).slice(0,20));
+  fillRow('row-nowplaying', (nowPlaying.results||[]).slice(0,20),'wide');
+  fillRow('row-toprated', (topRated.results||[]).slice(0,20));
+  fillRow('row-upcoming', (upcoming.results||[]).slice(0,20));
+}
+
+// SEARCH
+let searchTimeout;
+document.getElementById('searchInput').addEventListener('input', async function() {
+  clearTimeout(searchTimeout);
+  const q = this.value.trim();
+  if(q.length < 2) return;
+  searchTimeout = setTimeout(async () => {
+    const data = await fetchTMDB(`/search/movie?query=${encodeURIComponent(q)}&page=1`);
+    if(data.results?.length) {
+      fillRow('row-trending', data.results.slice(0,20));
+      document.querySelector('.section-title').innerHTML = `<span class="dot"></span> Search: "${q}"`;
+    }
+  }, 500);
+});
+
+// NAV scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('solid', scrollY > 30);
+});
+
+// Keyboard close
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape'){
+    closeModal(); closeUpload();
+    if(!authRequired) closeAuth();
+    closePayment(); closeProfile();
+  }
+});
+
+// Enter key on auth inputs
+document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('regPass').addEventListener('keydown', e => { if(e.key==='Enter') doRegister(); });
+
+// ============================================================
+//  MOBILE BOTTOM NAV — PAGE SWITCHING
+// ============================================================
+const MOBILE_PAGES = ['home','movies','series','downloads','account'];
+let currentMobilePage = 'home';
+let mobileDataLoaded = { movies: false, series: false };
+
+// The "home" page is the main scrollable content
+const homeContent = document.getElementById('heroSection')
+  ? [
+      document.getElementById('heroSection'),
+      document.querySelector('.filter-bar'),
+      ...document.querySelectorAll('.section'),
+      document.getElementById('subStatusBar'),
+    ]
+  : [];
+
+function isMobile() { return window.innerWidth <= 768; }
+
+function switchMobilePage(page) {
+  if (!isMobile()) return;
+  currentMobilePage = page;
+
+  // Update tab active states
+  MOBILE_PAGES.forEach(p => {
+    const tab = document.getElementById('mbn-' + p);
+    if (tab) tab.classList.toggle('active', p === page);
+  });
+
+  // Show/hide the main home content
+  const mainSections = document.querySelectorAll(
+    '.hero, .filter-bar, .section, #subStatusBar'
+  );
+  mainSections.forEach(el => {
+    el.style.display = (page === 'home') ? '' : 'none';
+  });
+
+  // Show/hide page views
+  MOBILE_PAGES.filter(p => p !== 'home').forEach(p => {
+    const view = document.getElementById('page-' + p);
+    if (view) view.classList.toggle('active', p === page);
+  });
+
+  // Lazy-load page data
+  if (page === 'movies' && !mobileDataLoaded.movies) {
+    loadMobileMoviesPage();
+    mobileDataLoaded.movies = true;
+  }
+  if (page === 'series' && !mobileDataLoaded.series) {
+    loadMobileSeriesPage();
+    mobileDataLoaded.series = true;
+  }
+  if (page === 'downloads') renderMobileDownloadsPage();
+  if (page === 'account')   renderMobileAccountPage();
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function loadMobileMoviesPage() {
+  const [popular, topRated, nowPlaying, upcoming] = await Promise.all([
+    fetchTMDB('/movie/popular?page=1'),
+    fetchTMDB('/movie/top_rated?page=1'),
+    fetchTMDB('/movie/now_playing?page=1'),
+    fetchTMDB('/movie/upcoming?page=1'),
+  ]);
+  fillRow('row-movies-popular',    (popular.results   ||[]).slice(0,20));
+  fillRow('row-movies-toprated',   (topRated.results  ||[]).slice(0,20));
+  fillRow('row-movies-nowplaying', (nowPlaying.results||[]).slice(0,20), 'wide');
+  fillRow('row-movies-upcoming',   (upcoming.results  ||[]).slice(0,20));
+}
+
+async function loadMobileSeriesPage() {
+  const [trending, topRated] = await Promise.all([
+    fetchTMDB('/trending/tv/week?page=1'),
+    fetchTMDB('/tv/top_rated?page=1'),
+  ]);
+  fillRow('row-series-trending', (trending.results ||[]).slice(0,20));
+  fillRow('row-series-toprated', (topRated.results ||[]).slice(0,20));
+}
+
+function renderMobileDownloadsPage() {
+  const el = document.getElementById('dlPageContent');
+  if (!el) return;
+
+  if (!currentUser) {
+    el.innerHTML = `
+      <div style="text-align:center;padding:2rem 1rem">
+        <div style="font-size:3rem;margin-bottom:1rem">🔐</div>
+        <div style="font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:.5rem">Sign In to Download</div>
+        <div style="font-size:.82rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.6">
+          Create a free account and subscribe to start downloading movies in HD.
+        </div>
+        <button class="acc-action-btn" onclick="openAuth('register')" style="width:auto;padding:.75rem 2rem">
+          Create Free Account →
+        </button>
+      </div>`;
+    document.getElementById('mbnDlBadge').style.display = 'flex';
+    return;
+  }
+
+  const active = hasActiveSubscription();
+  const u = dbGetFreshUser(currentUser.email);
+  const sub = u ? u.subscription : null;
+
+  if (!active) {
+    el.innerHTML = `
+      <div style="background:linear-gradient(135deg,rgba(0,87,255,.12),rgba(0,198,255,.06));
+        border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:1rem">
+        <div style="font-size:2rem;margin-bottom:.6rem">⭐</div>
+        <div style="font-size:1rem;font-weight:700;color:#fff;margin-bottom:.4rem">Unlock Downloads</div>
+        <div style="font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:1rem">
+          Subscribe to download any movie in HD. Cancel any time.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem">
+          <div style="border:1px solid var(--border);border-radius:10px;padding:.9rem;text-align:center">
+            <div style="font-family:'Bebas Neue',cursive;font-size:1.6rem;color:var(--cyan)">1,000</div>
+            <div style="font-size:.68rem;color:var(--muted)">UGX · 24 hours</div>
+            <div style="font-size:.7rem;color:var(--text);margin-top:.3rem">Daily Pass</div>
+          </div>
+          <div style="border:1px solid var(--blue);border-radius:10px;padding:.9rem;text-align:center;background:rgba(0,87,255,.08)">
+            <div style="font-family:'Bebas Neue',cursive;font-size:1.6rem;color:var(--cyan)">5,000</div>
+            <div style="font-size:.68rem;color:var(--muted)">UGX · 7 days</div>
+            <div style="font-size:.7rem;color:var(--text);margin-top:.3rem">Weekly Pass ⭐</div>
+          </div>
+        </div>
+        <button class="acc-action-btn" onclick="openPayment()">🔓 Get Download Access</button>
+      </div>`;
+    document.getElementById('mbnDlBadge').style.display = 'flex';
+    return;
+  }
+
+  // Has active sub
+  document.getElementById('mbnDlBadge').style.display = 'none';
+  const exp = new Date(sub.expiresAt);
+  const diffMs = exp - new Date();
+  const diffH = Math.floor(diffMs / 3600000);
+  const diffD = Math.floor(diffMs / 86400000);
+  const timeLeft = diffD >= 1 ? diffD + ' day' + (diffD > 1 ? 's' : '') + ' left' : diffH + ' hours left';
+  const planLabel = sub.plan === 'weekly' ? 'Weekly Pass' : 'Daily Pass';
+
+  el.innerHTML = `
+    <div class="acc-card">
+      <div class="acc-card-label">Active Plan</div>
+      <div class="acc-row">
+        <span class="acc-row-label">Plan</span>
+        <span class="acc-row-value" style="color:var(--green)">✓ ${planLabel}</span>
+      </div>
+      <div class="acc-row">
+        <span class="acc-row-label">Time remaining</span>
+        <span class="acc-row-value">${timeLeft}</span>
+      </div>
+      <div class="acc-row">
+        <span class="acc-row-label">Expires</span>
+        <span class="acc-row-value">${exp.toLocaleString('en-UG',{dateStyle:'medium',timeStyle:'short'})}</span>
+      </div>
+    </div>
+    <div style="background:rgba(29,185,84,.07);border:1px solid rgba(29,185,84,.2);
+      border-radius:12px;padding:1rem;text-align:center;margin-bottom:1rem">
+      <div style="font-size:1.8rem;margin-bottom:.4rem">⬇️</div>
+      <div style="font-size:.9rem;font-weight:700;color:#fff;margin-bottom:.3rem">Downloads Unlocked!</div>
+      <div style="font-size:.76rem;color:var(--muted)">Open any movie and tap the Download button.</div>
+    </div>
+    <button class="acc-action-btn outline" onclick="openPayment()">🔄 Renew / Upgrade Plan</button>`;
+}
+
+function renderMobileAccountPage() {
+  const el = document.getElementById('accPageContent');
+  if (!el) return;
+
+  if (!currentUser) {
+    el.innerHTML = `
+      <div style="text-align:center;padding:2rem 0">
+        <div style="font-size:3.5rem;margin-bottom:1rem">👤</div>
+        <div style="font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:.5rem">You're not signed in</div>
+        <div style="font-size:.82rem;color:var(--muted);margin-bottom:1.5rem">
+          Sign in to manage your subscription and downloads.
+        </div>
+        <button class="acc-action-btn" onclick="openAuth('login')" style="margin-bottom:.6rem">Sign In →</button>
+        <button class="acc-action-btn outline" onclick="openAuth('register')">Create Free Account</button>
+      </div>`;
+    return;
+  }
+
+  const u = dbGetFreshUser(currentUser.email) || currentUser;
+  const sub = u.subscription;
+  const active = sub.expiresAt && new Date(sub.expiresAt) > new Date();
+  const initials = u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  const joined = new Date(u.joined).toLocaleDateString('en-UG',{year:'numeric',month:'long'});
+  const planLabel = sub.plan === 'weekly' ? 'Weekly Pass' : sub.plan === 'daily' ? 'Daily Pass' : 'None';
+  const statusColor = active ? 'var(--green)' : sub.plan ? 'var(--red)' : 'var(--muted)';
+  const statusText = active ? '✓ Active' : sub.plan ? '✗ Expired' : 'No subscription';
+  const payments = sub.payments || [];
+
+  el.innerHTML = `
+    <!-- Avatar & name -->
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+      <div class="acc-avatar-circle" style="margin-bottom:0">${initials}</div>
+      <div>
+        <div class="acc-name">${u.name}</div>
+        <div class="acc-email">${u.email}</div>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:.2rem">Member since ${joined}</div>
+      </div>
+    </div>
+
+    <!-- Subscription card -->
+    <div class="acc-card">
+      <div class="acc-card-label">Subscription</div>
+      <div class="acc-row">
+        <span class="acc-row-label">Status</span>
+        <span class="acc-row-value" style="color:${statusColor}">${statusText}</span>
+      </div>
+      <div class="acc-row">
+        <span class="acc-row-label">Plan</span>
+        <span class="acc-row-value">${planLabel}</span>
+      </div>
+      ${sub.expiresAt ? `<div class="acc-row">
+        <span class="acc-row-label">Expires</span>
+        <span class="acc-row-value">${new Date(sub.expiresAt).toLocaleDateString('en-UG',{dateStyle:'medium'})}</span>
+      </div>` : ''}
+    </div>
+
+    <!-- Payment history -->
+    ${payments.length > 0 ? `
+    <div class="acc-card">
+      <div class="acc-card-label">Payment History</div>
+      ${payments.slice().reverse().slice(0,5).map(p => `
+        <div class="acc-row">
+          <span class="acc-row-label">${p.plan === 'weekly' ? 'Weekly Pass' : 'Daily Pass'} · ${p.method?.toUpperCase()}</span>
+          <span class="acc-row-value" style="color:var(--green)">${p.amount?.toLocaleString()} UGX</span>
+        </div>`).join('')}
+    </div>` : ''}
+
+    <!-- Actions -->
+    <button class="acc-action-btn" onclick="openPayment()">${active ? '🔄 Renew / Upgrade' : '⭐ Get a Plan'}</button>
+    <button class="acc-action-btn outline" onclick="openProfile()">Edit Profile</button>
+    <button class="acc-action-btn danger" onclick="logout();switchMobilePage('home')">🚪 Sign Out</button>
+  `;
+}
+
+// On resize — reset mobile page if switching to desktop
+window.addEventListener('resize', () => {
+  if (!isMobile()) {
+    // Show all main sections again
+    document.querySelectorAll('.hero, .filter-bar, .section, #subStatusBar').forEach(el => {
+      el.style.display = '';
+    });
+    MOBILE_PAGES.filter(p => p !== 'home').forEach(p => {
+      const v = document.getElementById('page-' + p);
+      if (v) v.classList.remove('active');
+    });
+  }
+});
+
+// ============================================================
+//  END MOBILE NAV
+// ============================================================
+
+// ============================================================
+//  INIT
+// ============================================================
+initSession();
+loadAll();
+</script>
+</body>
+</html>
